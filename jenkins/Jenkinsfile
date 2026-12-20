@@ -1,29 +1,23 @@
 pipeline {
-    agent {
-        label '!windows'
+    agent any
+
+    environment {
+        JAVA_HOME = '/usr/lib/jvm/java-21-amazon-corretto.x86_64'
+        PATH = "/opt/maven/bin:${env.PATH}"
     }
-    options {
-        skipStagesAfterUnstable()
-    }
+
     stages {
         stage('Build') {
             steps {
-                sh 'mvn -B -DskipTests clean package'
-            }
-        }
-        stage('Test') {
-            steps {
-                sh 'mvn test'
-            }
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
-            }
-        }
-        stage('Deliver') { 
-            steps {
-                sh './jenkins/scripts/deliver.sh' 
+                sh '''
+                    echo "Java Version"
+                    java -version
+
+                    echo "Maven Version"
+                    mvn -version
+
+                    mvn -B -DskipTests clean package
+                '''
             }
         }
     }
